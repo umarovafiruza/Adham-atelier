@@ -1,0 +1,402 @@
+/* ============================================================
+   ADHAM ATELIER — ANIMATION SYSTEM (V1: ASOS)
+   ============================================================ */
+
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.3s;
+  --dur-base: 0.6s;
+  --dur-slow: 0.9s;
+  --dur-xslow: 1.2s;
+  --stagger: 0.08s;
+  --reveal-distance: 30px;
+}
+
+/* Accessibility: Disable motion if user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  [data-stagger] > *,
+  .reveal-img,
+  .line > span,
+  .hero-fade {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
+
+/* A1: Page Fade-In */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-enter {
+  animation: pageFadeIn var(--dur-base) var(--ease) both;
+}
+
+/* A6: Top Scroll Progress Bar */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #0D1216;
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* A3 & A4: Header Hide & Shrink */
+.header-anim {
+  transition: transform 0.5s var(--ease), background-color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.header-anim.header-hide {
+  transform: translateY(-100%);
+}
+
+.header-inner {
+  transition: height 0.4s var(--ease);
+}
+
+.header-anim.header-scrolled .header-inner {
+  height: 54px;
+}
+
+/* A5: Link Underline Sweep (left-to-right on hover, right on leave) */
+.anim-link {
+  position: relative;
+  display: inline-block;
+}
+
+.anim-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease);
+}
+
+@media (hover: hover) {
+  .anim-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* B1: Hero Split Line Mask Reveal */
+.line {
+  display: block;
+  overflow: hidden;
+}
+
+.line > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform var(--dur-xslow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 0.12s);
+}
+
+.split.show .line > span {
+  transform: translateY(0);
+}
+
+/* B2: Hero Image Slow Zoom Out */
+@keyframes heroZoom {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-img-anim {
+  transform: scale(1.1);
+  animation: heroZoom 1.6s var(--ease) forwards;
+}
+
+/* B3: Hero CTA & Subtitle Delayed Reveal */
+.hero-fade {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
+  transition-delay: 0.35s;
+}
+
+.split.show .hero-fade,
+.hero-fade.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* B6 & B8: Scroll Reveal & Stagger */
+.reveal,
+[data-stagger] > * {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+  transition: opacity var(--dur-slow) var(--ease),
+              transform var(--dur-slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+[data-stagger] > *:nth-child(4n+1) { transition-delay: 0s; }
+[data-stagger] > *:nth-child(4n+2) { transition-delay: calc(1 * var(--stagger)); }
+[data-stagger] > *:nth-child(4n+3) { transition-delay: calc(2 * var(--stagger)); }
+[data-stagger] > *:nth-child(4n+4) { transition-delay: calc(3 * var(--stagger)); }
+
+.reveal.show,
+[data-stagger] > *.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* C1 & C2: Product Card Hover (Desktop only) */
+.product-card-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-card-img-main {
+  transition: transform var(--dur-slow) var(--ease), opacity 0.5s var(--ease);
+}
+
+.product-card-img-second {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease), transform var(--dur-slow) var(--ease);
+}
+
+.product-card-quick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: translateY(100%);
+  transition: transform 0.45s var(--ease);
+}
+
+@media (hover: hover) {
+  .product-card-anim:hover .product-card-img-main {
+    transform: scale(1.05);
+  }
+  .product-card-anim:hover .product-card-img-second {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  .product-card-anim:hover .product-card-quick {
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   V2: DO'KON FUNKSIYALARI ANIMATSIYALARI
+   ============================================================ */
+
+/* B7: Category & Editorial Image Clip-Path Reveal */
+.reveal-img {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--dur-xslow) var(--ease);
+}
+
+.reveal-img img {
+  transform: scale(1.12);
+  transition: transform 1.4s var(--ease);
+}
+
+.reveal-img.show {
+  clip-path: inset(0 0 0 0);
+}
+
+.reveal-img.show img {
+  transform: scale(1);
+}
+
+/* C7: Skeleton Shimmer */
+.skeleton-shimmer {
+  background: #EDEEE9;
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* D1 & D5: Gallery Image Fade */
+@keyframes imgFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.img-fade {
+  animation: imgFadeIn 0.4s var(--ease) both;
+}
+
+/* D4: Shake on invalid/out-of-stock action */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.shake {
+  animation: shake 0.4s var(--ease-in-out);
+}
+
+/* D6: Accordion Smooth Grid Rows */
+.acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--ease);
+}
+
+.acc-body > div {
+  overflow: hidden;
+}
+
+.acc-item.open .acc-body {
+  grid-template-rows: 1fr;
+}
+
+.acc-icon {
+  transition: transform 0.35s var(--ease);
+}
+
+.acc-item.open .acc-icon {
+  transform: rotate(45deg);
+}
+
+/* E1: Cart Drawer Slide-Over */
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawer-backdrop {
+  animation: backdropFadeIn 0.4s var(--ease) both;
+}
+
+.drawer-panel {
+  animation: drawerSlideIn 0.5s var(--ease) both;
+}
+
+/* E4: Cart Count Pop */
+@keyframes badgePop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.badge-pop {
+  animation: badgePop 0.35s var(--ease) both;
+}
+
+/* ============================================================
+   V3: SAYQAL ANIMATSIYALARI
+   ============================================================ */
+
+/* A7: Mobile Menu Stagger */
+@keyframes mobileNavIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mobile-nav-item {
+  opacity: 0;
+  animation: mobileNavIn 0.45s var(--ease) forwards;
+  animation-delay: calc(var(--i, 0) * 0.06s);
+}
+
+/* A8: Back to Top Button */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 45;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), background-color 0.2s var(--ease);
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* G1 & G4: Minimal Modal & Admin Enter */
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-enter {
+  animation: modalEnter 0.3s var(--ease) both;
+}
+
+.admin-enter {
+  animation: pageFadeIn 0.3s var(--ease) both;
+}
