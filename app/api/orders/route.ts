@@ -40,10 +40,12 @@ export async function POST(request: NextRequest) {
       totalAmount,
     });
 
-    // Fire-and-forget Telegram notification (won't fail checkout if unconfigured)
-    sendTelegramOrderNotification(order).catch((e) =>
-      console.error('Telegram send failed:', e)
-    );
+    // Await Telegram notification so serverless platforms (e.g. Vercel) don't terminate it early
+    try {
+      await sendTelegramOrderNotification(order);
+    } catch (e) {
+      console.error('Telegram send failed:', e);
+    }
 
     return NextResponse.json(order, { status: 201 });
   } catch (err: any) {

@@ -15,18 +15,29 @@ export async function getTelegramSettings(): Promise<TelegramSettings> {
   try {
     const raw = await fs.readFile(SETTINGS_PATH, 'utf-8');
     const data = JSON.parse(raw);
+    const botToken = (data.botToken || process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chatId = (data.chatId || process.env.TELEGRAM_CHAT_ID || '').trim();
     return {
-      botToken: data.botToken || process.env.TELEGRAM_BOT_TOKEN || '',
-      chatId: data.chatId || process.env.TELEGRAM_CHAT_ID || '',
-      enabled: data.enabled ?? Boolean(data.botToken && data.chatId),
+      botToken,
+      chatId,
+      enabled: data.enabled ?? Boolean(botToken && chatId),
     };
   } catch {
+    const botToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
     return {
-      botToken: process.env.TELEGRAM_BOT_TOKEN || '',
-      chatId: process.env.TELEGRAM_CHAT_ID || '',
-      enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+      botToken,
+      chatId,
+      enabled: Boolean(botToken && chatId),
     };
   }
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 export async function saveTelegramSettings(settings: TelegramSettings): Promise<void> {
@@ -38,7 +49,7 @@ export function formatOrderTelegramMessage(order: Order): string {
   const itemsText = order.items
     .map(
       (item, idx) =>
-        `${idx + 1}. <b>${item.product.title}</b>\n   O‘lcham: ${item.selectedSize} | Rang: ${item.selectedColor} | ${item.quantity} dona — ${formatPrice(item.product.price * item.quantity)}`
+        `${idx + 1}. <b>${escapeHtml(item.product.title)}</b>\n   O‘lcham: ${escapeHtml(item.selectedSize)} | Rang: ${escapeHtml(item.selectedColor)} | ${item.quantity} dona — ${formatPrice(item.product.price * item.quantity)}`
     )
     .join('\n');
 
@@ -66,10 +77,10 @@ export function formatOrderTelegramMessage(order: Order): string {
     `Holati: ${statusLabels[order.status] || order.status}`,
     `To‘lov: ${payMethod} (${payStatus})`,
     ``,
-    `👤 <b>Mijoz:</b> ${order.customerName}`,
-    `📞 <b>Tel:</b> ${order.customerPhone}`,
-    `📍 <b>Manzil:</b> ${order.deliveryAddress}`,
-    order.notes ? `💬 <b>Izoh:</b> <i>"${order.notes}"</i>` : null,
+    `👤 <b>Mijoz:</b> ${escapeHtml(order.customerName)}`,
+    `📞 <b>Tel:</b> ${escapeHtml(order.customerPhone)}`,
+    `📍 <b>Manzil:</b> ${escapeHtml(order.deliveryAddress)}`,
+    order.notes ? `💬 <b>Izoh:</b> <i>"${escapeHtml(order.notes)}"</i>` : null,
     ``,
     `🛍 <b>Tovarlar:</b>`,
     itemsText,
@@ -113,7 +124,13 @@ export async function sendTelegramOrderNotification(order: Order): Promise<boole
       }),
     });
 
-    return res.ok;
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      console.error('Telegram API error:', errData);
+      return false;
+    }
+
+    return true;
   } catch (err) {
     console.error('Telegram notification error:', err);
     return false;
